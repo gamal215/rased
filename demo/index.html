@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>راصد — محلل نصوص التلاميذ</title>
+<style>
+  :root { --ink:#1d2321; --soft:#5c6b66; --line:#dfe5e2; --bg:#fbfbf8; --accent:#6b3a5c; --warn:#8a5a00; --chip:#f3edf1; --err:#b3261e; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Amiri","Scheherazade New","Noto Naskh Arabic","Times New Roman",serif; line-height:1.9; }
+  main { max-width:1000px; margin:0 auto; padding:40px 24px 80px; }
+  h1 { font-size:2.1rem; margin:0 0 4px; font-weight:700; }
+  .sub { color:var(--soft); margin:0 0 28px; font-size:1.02rem; }
+  .panel { background:#fff; border:1px solid var(--line); border-radius:14px; padding:20px; margin-bottom:22px; }
+  .row { display:flex; flex-wrap:wrap; gap:14px; align-items:flex-end; }
+  label { display:block; font-size:.85rem; color:var(--soft); margin-bottom:6px; }
+  input,select,textarea { font:inherit; font-size:1.05rem; padding:8px 10px; border:1px solid var(--line);
+    border-radius:9px; background:#fff; color:var(--ink); }
+  textarea { width:100%; min-height:120px; line-height:2; }
+  button { font:inherit; font-size:1.05rem; padding:9px 22px; border-radius:9px; border:1px solid var(--accent);
+    background:var(--accent); color:#fff; cursor:pointer; }
+  button.ghost { background:#fff; color:var(--accent); }
+  button:hover { filter:brightness(1.06); }
+  .annotated { font-size:1.5rem; background:#fff; border:1px solid var(--line); border-radius:14px; padding:18px 20px; margin-bottom:14px; }
+  .err { color:var(--err); border-bottom:2px solid var(--err); cursor:help; }
+  table { border-collapse:collapse; width:100%; background:#fff; }
+  th,td { border:1px solid var(--line); padding:6px 12px; text-align:right; font-size:1rem; }
+  th { background:var(--chip); }
+  .report { background:#fff; border:2px solid var(--accent); border-radius:14px; padding:20px 24px; margin-top:20px; }
+  .report h2 { margin:0 0 8px; font-size:1.4rem; }
+  .report .head { color:var(--accent); font-size:1.1rem; margin-bottom:10px; }
+  .fix { color:var(--accent); font-weight:700; }
+  .why { color:var(--warn); font-size:.9rem; }
+  ul.tight { margin:6px 0; padding-inline-start:20px; }
+  h2 { font-size:1.3rem; margin:26px 0 12px; }
+  .meta { color:var(--soft); font-size:.9rem; }
+  @media print { .noprint { display:none; } body { background:#fff; } }
+</style>
+<main>
+  <h1>راصد</h1>
+  <p class="sub">الصق نص تلميذ، فيضبط راصد الأخطاء الإملائية بقواعدها، ويرتّبها بالأسر، ويكتب تقريرًا، ويقترح ورقة علاجية تُفتح في «إملاء». يعمل في الصفحة نفسها بلا خادم.</p>
+
+  <div class="panel noprint">
+    <div class="row">
+      <div><label>اسم التلميذ</label><input id="pupil" placeholder="…"></div>
+      <div><label>الصف</label><input id="grade" placeholder="…" size="8"></div>
+      <div>
+        <label>نص جاهز للتجربة</label>
+        <select id="sample"><option value="">—</option></select>
+      </div>
+    </div>
+    <label style="margin-top:10px">نص التلميذ</label>
+    <textarea id="text" placeholder="اكتب أو الصق نص التلميذ هنا…"></textarea>
+    <div class="row" style="margin-top:10px">
+      <button id="go">حلّل النص</button>
+    </div>
+  </div>
+
+  <div id="out"></div>
+
+  <p class="meta">محرك الكشف: «صحّح» (قواعد وقاموس). دقة ما يضبطه عالية، واكتشافه محدود بسعة القاموس والقواعد — الأرقام الحقيقية في README.</p>
+</main>
+<script src="../dist/rased.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const IMLA_NAME = {
+  'hamza-mid':'الهمزة المتوسطة', 'hamza-end':'الهمزة المتطرفة', 'hamza-wasl':'همزتا الوصل والقطع',
+  'taa':'التاء المربوطة والمفتوحة', 'alif-maqsura':'الألف اللينة', 'alif-fariqa':'الألف الفارقة',
+  'lam':'اللام الشمسية والقمرية', 'tanwin':'ألف التنوين', 'odd':'حروف محفوظة الرسم',
+};
+const SAMPLES = [
+  'ذهبت الى مدرسه كبيره وقابلت اصدقائي في الفسحه',
+  'قرأت قصه جميله عن مسئله في الرياضيات، وقال المعلم انشاء الله ننجح كلنا',
+  'اجتمعة التلاميذ في الفناء ثم اشتركة في اللعب، وكان الجو سوئ',
+  'أحب برمجه الحاسوب واحب الموسيقيه، ورئيسه فصلنا ذكيه',
+  'نص سليم: ذهبتُ إلى المدرسةِ في الصباحِ الباكرِ وقرأتُ الدرسَ بعنايةٍ.',
+];
+for (const s of SAMPLES) {
+  const o = document.createElement('option');
+  o.value = s; o.textContent = s.slice(0, 40) + '…';
+  $('sample').appendChild(o);
+}
+$('sample').onchange = () => { if ($('sample').value) $('text').value = $('sample').value; };
+
+function esc(s) { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+
+function run() {
+  const text = $('text').value.trim();
+  if (!text) return;
+  const a = Rased.analyze(text);
+  const segs = Rased.segments(a.text, a.issues);
+  const pupil = $('pupil').value.trim(), grade = $('grade').value.trim();
+  let h = '';
+  h += `<div class="annotated">` + segs.map((s) => s.kind === 'ok'
+    ? esc(s.text)
+    : `<span class="err" title="${esc(s.issue.suggestion)} — ${esc(s.issue.reason)}">${esc(s.text)}</span>`).join('') + `</div>`;
+  if (a.byRule.length) {
+    h += `<h2>الأخطاء بالأسر</h2><table><tr><th>الأسرة</th><th>العدد</th><th>الأخطاء وتصحيحاتها</th></tr>`;
+    for (const g of a.byRule) {
+      h += `<tr><td>${g.name}</td><td>${g.count}</td><td>` +
+        g.items.map((i) => `${esc(i.original)} ← <span class="fix">${esc(i.suggestion)}</span>`).join('، ') + `</td></tr>`;
+    }
+    h += `</table>`;
+  }
+  h += `<div class="report"><h2>تقرير ${pupil ? 'التلميذ: ' + esc(pupil) : 'التلميذ'}${grade ? ' — ' + esc(grade) : ''}</h2>`;
+  h += `<div class="head">${esc(Rased.headline(a))}</div>`;
+  if (a.issues.length) {
+    h += `<ul class="tight">` + a.issues.map((i) =>
+      `<li><span class="fix">${esc(i.original)} ← ${esc(i.suggestion)}</span> <span class="why">${esc(i.reason)}</span></li>`).join('') + `</ul>`;
+  }
+  if (a.imlaTargets.length) {
+    const fams = a.imlaTargets.map((t) => t.family).join(',');
+    h += `<p>الورقة العلاجية المقترحة: ` + a.imlaTargets.map((t) => `${IMLA_NAME[t.family] || t.family} (${t.count})`).join('، ') + `.</p>`;
+    h += `<p class="noprint"><a href="../imla/demo/index.html?type=mixed&count=10&level=3&rules=${fams}&auto=1"><button class="ghost">افتح ورقة علاجية في «إملاء»</button></a></p>`;
+  }
+  h += `</div>`;
+  $('out').innerHTML = h;
+}
+$('go').onclick = run;
+
+const q = new URLSearchParams(location.search);
+if (q.get('text')) $('text').value = q.get('text');
+if (q.get('pupil')) $('pupil').value = q.get('pupil');
+if (q.get('auto') === '1') run();
+</script>

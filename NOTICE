@@ -1,0 +1,12 @@
+rased (راصد)
+Copyright 2026 جمال أيمن (Gamal Ayman)
+
+This product includes software developed by Gamal Ayman.
+
+The spelling-error detection engine bundled in src/sahhih.js is the author's
+tool sahhih (صحّح), vendored with one additive change: each reported issue
+also carries its internal reason code (why) so the analyzer can map findings
+to remedial exercise families. Detection behavior is unchanged.
+
+The rule mapping and the sample pupil texts in test/ were written by the
+author. No text is reproduced from any published source.

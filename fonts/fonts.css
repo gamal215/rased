@@ -1,0 +1,4 @@
+@import url(amiri-data.css);
+@import url(amiri-quran-data.css);
+@import url(noto-naskh-data.css);
+:root { --font: 'Amiri', 'Noto Naskh Arabic', serif; }

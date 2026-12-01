@@ -1,6 +1,6 @@
 {
   "name": "rased",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "راصد — محلل نصوص التلاميذ: يضبط الأخطاء الإملائية بقواعدها ويقترح ورقة علاجية",
   "type": "module",
   "license": "Apache-2.0",

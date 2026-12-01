@@ -7,7 +7,7 @@
   :root { --ink:#1d2321; --soft:#5c6b66; --line:#dfe5e2; --bg:#fbfbf8; --accent:#6b3a5c; --warn:#8a5a00; --chip:#f3edf1; --err:#b3261e; }
   * { box-sizing:border-box; }
   body { margin:0; background:var(--bg); color:var(--ink);
-    font-family:"Amiri","Scheherazade New","Noto Naskh Arabic","Times New Roman",serif; line-height:1.9; }
+    font-family:var(--font); line-height:1.9; }
   main { max-width:1000px; margin:0 auto; padding:40px 24px 80px; }
   h1 { font-size:2.1rem; margin:0 0 4px; font-weight:700; }
   .sub { color:var(--soft); margin:0 0 28px; font-size:1.02rem; }
@@ -38,6 +38,7 @@
 </style>
 <main>
   <h1>راصد</h1>
+<div style="text-align:center;font-size:.9rem;margin:.3rem 0"><label for="fontpick">الخط</label> <select id="fontpick"></select></div>
   <p class="sub">الصق نص تلميذ، فيضبط راصد الأخطاء الإملائية بقواعدها، ويرتّبها بالأسر، ويكتب تقريرًا، ويقترح ورقة علاجية تُفتح في «إملاء». يعمل في الصفحة نفسها بلا خادم.</p>
 
   <div class="panel noprint">
@@ -60,6 +61,7 @@
 
   <p class="meta">محرك الكشف: «صحّح» (قواعد وقاموس). دقة ما يضبطه عالية، واكتشافه محدود بسعة القاموس والقواعد — الأرقام الحقيقية في README.</p>
 </main>
+<script src="../fonts/picker.js"></script>
 <script src="../dist/rased.js"></script>
 <script>
 const $ = (id) => document.getElementById(id);

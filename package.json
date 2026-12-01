@@ -1,0 +1,10 @@
+{
+  "name": "rased",
+  "version": "0.2.0",
+  "description": "راصد — محلل نصوص التلاميذ: يضبط الأخطاء الإملائية بقواعدها ويقترح ورقة علاجية",
+  "type": "module",
+  "license": "Apache-2.0",
+  "scripts": {
+    "build": "esbuild src/all.js --bundle --format=iife --global-name=Rased --outfile=dist/rased.js --log-limit=0"
+  }
+}

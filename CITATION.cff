@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "راصد (rased): محلل نصوص التلاميذ"
+authors:
+  - family-names: "Ayman"
+    given-names: "Gamal"
+version: 0.2.0
+license: Apache-2.0
+repository-code: "https://github.com/gamal215/rased"
